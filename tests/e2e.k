@@ -12,5 +12,6 @@ fn main() {
     assert(json_canonical::canonical_diagnostic(json_canonical::canonicalize("{\"x\":[[]]}", 2, out, p, off)) == "depth limit" && p[..] == "/x/0");
     assert(json_canonical::canonicalize("[1e999]", 1, out, p, off) == 6 && p[..] == "/0" && off == 1 && out[..] == "!");
     check(" { \"b\": 1,\"a\":0 }", "{\"a\":0,\"b\":1}");
+    check("{\"ab\":1,\"a\":2}", "{\"a\":2,\"ab\":1}");
     print("E2E OK");
 }

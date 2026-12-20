@@ -1,6 +1,6 @@
 package {
     name = "json_canonical"
-    version = "0.2.0"
+    version = "0.2.1"
     license = "MIT"
     edition = "2026"
     description = "K0226 K 规范化序列化 (数据格式与安全 / 结构化数据)"
