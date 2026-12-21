@@ -1,8 +1,10 @@
 import std;
 import json_canonical from "..";
+
 fn law(index: i64, expected: bool, actual: bool, post: bool) {
     print(index, " ", if expected { 1 } else { 0 }, " ", if actual { 1 } else { 0 }, " ", if post { 1 } else { 0 });
 }
+
 fn main() {
     var k = 0;
     let inputs = ["-0", "1.00", "1e-7", "1e21", "2.5e1", "1e-6", "1e-2"];
@@ -14,4 +16,5 @@ fn main() {
         let valid = limit == 2; let ok = if valid { out[..] == want[..] && p.len == 0 } else { out[..] == "!" && rc == 2 && (if limit == 0 { p.len == 0 } else { p[..] == "/a" }) };
         law(k, valid, rc == 0, ok); k += 1;
     } } }
+    law(k, true, json_canonical::is_canonical("{\"a\":1,\"b\":2}", 4), json_canonical::canonical_equal("{\"b\":2.0,\"a\":1}", "{\"a\":1,\"b\":2}", 4));
 }

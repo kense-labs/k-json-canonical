@@ -2,6 +2,12 @@
 
 All notable changes to `k-json-canonical` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added `compare_keys`, `canonicalize_str`, `is_canonical`, and `canonical_equal`.
+- Inlined hot-path helpers (`rank`, `before`, `number`, `quoted`).
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

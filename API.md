@@ -1,15 +1,12 @@
-# 规范化序列化接口草案
+# `json_canonical` API
 
-建议导入名为 `json_canonical`。以下为讨论用伪签名，未承诺 K ABI。
+Namespace: `json_canonical`
 
-```text
-canonicalize(input, options) -> Result
-canonical_diagnostic(error) -> Diagnostic
-```
+## Public Functions
 
-| 契约 | 含义 |
-| --- | --- |
-| 输入 | 文档节点与选项，首个夹具使用「为规范化序列化构造最小有效文档节点与选项，调用 canonicalize。对照组覆盖对象、数组、空值和 Unicode 键」 |
-| 成功 | 返回节点或结构化错误，可按[验收用例](ACCEPTANCE.md)复核 |
-| 失败 | 保留错误分类和出错上下文。嵌套超限时终止并报告路径 |
-| 生命周期 | 调用方持有输入。跨调用保存的数据须显式复制或转移所有权 |
+- `canonical_diagnostic(rc: i64) -> const u8[:]` — Returns a human-readable error message for status code `rc`.
+- `compare_keys(a: const u8[:], b: const u8[:]) -> i64` — Compares UTF-8 object keys in RFC 8785 UTF-16 code-unit order (`-1`, `0`, `1`).
+- `canonicalize(src: const u8[:], limit: i64, out: u8[>..]&, path: u8[>..]&, offset: i64&) -> i64` — Canonicalizes JSON `src` per RFC 8785 (JCS) with maximum nesting depth `limit`, appending to `out` on success (`rc == 0`).
+- `canonicalize_str(src: const u8[:], limit: i64) -> u8[>..], i64` — Convenience wrapper returning `(canonical_bytes, rc)`.
+- `is_canonical(src: const u8[:], limit: i64) -> bool` — Returns `true` if `src` is already in RFC 8785 canonical form.
+- `canonical_equal(a: const u8[:], b: const u8[:], limit: i64) -> bool` — Returns `true` if `a` and `b` have identical RFC 8785 canonical representations.

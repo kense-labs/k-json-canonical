@@ -3,14 +3,31 @@ import std;
 import .internal.tree;
 import json;
 import math;
+
 inline fn canonical_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "number outside binary64"; } return tree::message(rc); }
+
 // Valid UTF-8 already sorts by code point. Move E000..FFFF past supplementary characters.
-fn rank(c: u8) -> u8 { if c == 238 || c == 239 { return c + 16; } return c; }
-fn before(a: const u8[:], b: const u8[:]) -> bool {
-    for i in a.len { if i == b.len { return false; } if a[i] != b[i] { return rank(a[i]) < rank(b[i]); } }
+inline fn rank(c: u8) -> u8 { if c == 238 || c == 239 { return c + 16; } return c; }
+
+inline fn before(a: const u8[:], b: const u8[:]) -> bool {
+    let m = if a.len < b.len { a.len } else { b.len };
+    for i in m { if a[i] != b[i] { return rank(a[i]) < rank(b[i]); } }
     return a.len < b.len;
 }
-fn number(src: const u8[:], out: u8[>..]&) -> i64 {
+
+inline fn compare_keys(a: const u8[:], b: const u8[:]) -> i64 {
+    let m = if a.len < b.len { a.len } else { b.len };
+    for i in m {
+        if a[i] != b[i] {
+            return if rank(a[i]) < rank(b[i]) { -1 } else { 1 };
+        }
+    }
+    if a.len < b.len { return -1; }
+    if a.len > b.len { return 1; }
+    return 0;
+}
+
+inline fn number(src: const u8[:], out: u8[>..]&) -> i64 {
     let n = json::scan_number(src, 0); let v = n.value;
     if n.end != src.len || !is_finite(v) { return 6; }
     if v == 0.0 { out.push(48); return 0; }
@@ -28,11 +45,14 @@ fn number(src: const u8[:], out: u8[>..]&) -> i64 {
     }
     return 0;
 }
-fn quoted(s: const u8[:], out: u8[>..]&) -> i64 {
+
+inline fn quoted(s: const u8[:], out: u8[>..]&) -> i64 {
     var decoded = str(""); var pos = 0; let rc = tree::string_token(s, pos, decoded); if rc != 0 { return rc; }
     json::format_string(out, decoded); return 0;
 }
+
 struct Range { first: i64, stop: i64 }
+
 recursive fn emit(src: const u8[:], nodes: const tree::Node[:], keys: const u8[:], ranges: const Range[:], order: const i64[:], id: i64, out: u8[>..]&, path: u8[>..]&, offset: i64&) -> i64 {
     let n = nodes[id]; let s = src[n.start..n.stop];
     if n.kind == 34 { return quoted(s, out); }
@@ -50,6 +70,7 @@ recursive fn emit(src: const u8[:], nodes: const tree::Node[:], keys: const u8[:
     }
     out.push(n.kind + 2); return 0;
 }
+
 fn canonicalize(src: const u8[:], limit: i64, out: u8[>..]&, path: u8[>..]&, offset: i64&) -> i64 {
     var nodes: tree::Node[>..] = []; var keys = str(""); let rc = tree::parse(src, limit, nodes, keys, path, offset); if rc != 0 { return rc; }
     var order: i64[>..]        = []; var ranges: Range[>..] = [];
@@ -71,4 +92,24 @@ fn canonicalize(src: const u8[:], limit: i64, out: u8[>..]&, path: u8[>..]&, off
     }
     var result = str(""); let status = emit(src, nodes, keys, ranges, order, 0, result, path, offset);
     if status == 0 { out.append(result); offset = src.len; } return status;
+}
+
+inline fn canonicalize_str(src: const u8[:], limit: i64) -> u8[>..], i64 {
+    var out: u8[>..] = [];
+    var path: u8[>..] = [];
+    var off: i64 = 0;
+    let rc = canonicalize(src, limit, out, path, off);
+    return out, rc;
+}
+
+inline fn is_canonical(src: const u8[:], limit: i64) -> bool {
+    let out, rc = canonicalize_str(src, limit);
+    return rc == 0 && out[..] == src;
+}
+
+inline fn canonical_equal(a: const u8[:], b: const u8[:], limit: i64) -> bool {
+    let ca, rca = canonicalize_str(a, limit);
+    if rca != 0 { return false; }
+    let cb, rcb = canonicalize_str(b, limit);
+    return rcb == 0 && ca[..] == cb[..];
 }
