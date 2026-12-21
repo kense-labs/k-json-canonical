@@ -3,7 +3,7 @@ import std;
 import .internal.tree;
 import json;
 import math;
-fn canonical_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "number outside binary64"; } return tree::message(rc); }
+inline fn canonical_diagnostic(rc: i64) -> const u8[:] { if rc == 6 { return "number outside binary64"; } return tree::message(rc); }
 // Valid UTF-8 already sorts by code point. Move E000..FFFF past supplementary characters.
 fn rank(c: u8) -> u8 { if c == 238 || c == 239 { return c + 16; } return c; }
 fn before(a: const u8[:], b: const u8[:]) -> bool {
