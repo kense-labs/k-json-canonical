@@ -1,1 +1,15 @@
-{"scope":"按 https://www.rfc-editor.org/rfc/rfc8785 的 UTF-16 键顺序、字符串转义和有限 binary64 数字规则输出紧凑 JSON，递归处理对象并保持数组顺序。深度限制 0–128。拒绝重复键和数值溢出，调用者需接受 binary64 舍入。未做全量互操作认证，宽对象排序最坏为平方时间。","domain":"七个数字样本两两组合，使用固定预期文本核对对象排序、数组顺序、数字文本和三档深度下的失败路径。另测补充平面字符、最小次正规数、幂等性与溢出。","mutant":["rank(a[i]) < rank(b[i])","rank(a[i]) > rank(b[i])"]}
+{
+  "scope": "按 https://www.rfc-editor.org/rfc/rfc8785 的 UTF-16 键顺序、字符串转义和有限 binary64 数字规则输出紧凑 JSON，递归处理对象并保持数组顺序。深度限制 0–128。拒绝重复键和数值溢出，调用者需接受 binary64 舍入。未做全量互操作认证，宽对象排序最坏为平方时间。",
+  "domain": "七个数字样本两两组合，使用固定预期文本核对对象排序、数组顺序、数字文本和三档深度下的失败路径。另测补充平面字符、最小次正规数、幂等性与溢出。",
+  "mutant": [
+    "    for i in m { if a[i] != b[i] { return rank(a[i]) < rank(b[i])",
+    "    for i in m { if a[i] != b[i] { return rank(a[i]) > rank(b[i])"
+  ],
+  "verifiedBounds": {
+    "full": 148,
+    "prefix": 147,
+    "previousFull": 147,
+    "previousSource": "caa81cb144511706ebe6dec464185055ac62f28f",
+    "preservedRowsSha256": "13b7af42f1b05b059932a3fef1e529e67dfa3d9b37e7e85bb2fb68fbbd142a79"
+  }
+}
